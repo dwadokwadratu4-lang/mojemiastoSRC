@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pl" data-author-b64="QXJ0dXIgV2llcnpiaWNraQ==" data-author-rot13="Neghe Jvremovpxv">
+<head>
+  <meta charset="UTF-8" />
+  <link rel=icon" href="public/icon.svg"type=image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rozwój przestrzenny Raciborza (AHMP) — Interaktywny plan muzealny</title>
+  <!-- Autor: Artur Wierzbicki -->
+  <!-- ref: QXJ0dXIgV2llcnpiaWNraQ== | Neghe Jvremovpxv | 417274757220576965727a6269636b69 -->
+  <meta name="author" content="Artur Wierzbicki" />
+  <meta name="generator" content="AHMP-Raciborz-Spatial-Explorer" data-author-ref="QXJ0dXIgV2llcnpiaWNraQ==" data-cipher="Neghe Jvremovpxv" />
+  <meta name="description" content="Poglądowa, interaktywna mapa rozwoju przestrzennego Raciborza na podstawie Atlasu Historycznego Miast Polskich (AHMP), t. IV, z. 8 (oprac. M. Sepiał, skala 1:10 000, wg planu z 1938 r.) oraz współczesnych zrzutów orientacyjnych." />
+  <style>
+    :root {
+      /* Paleta archiwalno-muzealna inspirowana Muzeum w Raciborzu */
+      --bg-paper: #F5F1EA;
+      --bg-card: #FCFBF8;
+      --bg-subtle: #ECE6DC;
+      --bg-museum-dark: #261316;
+      --accent-burgundy: #8D0B3C;
+      --accent-burgundy-dark: #6D082E;
+      --accent-sand: #C8B9A6;
+      --border-archival: #D8CEBF;
+      --text-ink: #1E1B18;
+      --text-secondary: #4D463F;
+      --text-muted: #6E665D;
+      --river-blue: #4FA3D1;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      line-height: 1.15;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Górny pasek instytucjonalny w charakterze Muzeum w Raciborzu */
+    .museum-banner {
+      background: var(--bg-museum-dark);
+      color: #F8F4EE;
+      border-bottom: 3px solid var(--accent-burgundy);
+    }
+
+    .museum-banner-inner {
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: 7px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+
+    .brand-source {
+      margin: 2px 0 0;
+      font-size: 0.62rem;
+      color: #E7DDD1;
+      max-width: 960px;
+      line-height: 1.15;
+    }
+
+    .brand-credit {
+      margin: 2px 0 0;
+      font-size: 9px;
+      color: #C4B6A6;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid #594447;
+      background: #361F23;
+      color: #F8F4EE;
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 600;
+      line-height: 1.15;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .action-btn:hover {
+      background: #4A2B30;
+      border-color: #826A6D;
+    }
+
+    .action-btn.primary {
+      background: var(--accent-burgundy);
+      border-color: #A81D52;
+      color: #FFFFFF;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent-burgundy-dark);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: 7px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Główna siatka robocza */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 318px;
+      gap: 9px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Karta mapy */
+    .map-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .map-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-archival);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 12px;
+      border-bottom: 1px solid var(--border-archival);
+      background: #EFE9DF;
+    }
+
+    .map-status-line {
+      font-size: 0.64rem;
+      line-height: 1.15;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zoom-btn {
+      appearance: none;
+      border: 1px solid var(--border-archival);
+      background: var(--bg-card);
+      color: var(--text-ink);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1;
+      height: 22px;
+      min-width: 22px;
+      padding: 0 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent-sand);
+    }
+
+    .svg-viewport {
+      position: relative;
+      flex: 1;
+      background: var(--bg-paper);
+      min-height: 280px;
+    }
+
+    #raciborz-map {
+      display: block;
+      width: 100%;
+      height: calc(100vh - 190px);
+      max-height: calc(100vh - 190px);
+      min-height: 280px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    @media (max-width: 1080px) {
+      #raciborz-map {
+        height: auto;
+        max-height: 60vh;
+      }
+    }
+
+    #raciborz-map.grabbing {
+      cursor: grabbing;
+    }
+
+    .svg-layer {
+      transition: opacity 260ms ease, filter 260ms ease;
+    }
+
+    .svg-layer.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .svg-layer.is-historical-bg {
+      opacity: 0.36;
+    }
+
+    .svg-layer.is-focal {
+      opacity: 1;
+      filter: saturate(1.16) drop-shadow(0 0 1px rgba(38, 19, 22, 0.2));
+    }
+
+    .svg-layer.is-focal > path,
+    .svg-layer.is-focal > g > path,
+    .svg-layer.is-focal > g > rect {
+      stroke-width: 3.1;
+      stroke-opacity: 0.92;
+    }
+
+    /* A3: Suwak osi czasu rozciągnięty na całej szerokości strony, widoczny powyżej dolnej krawędzi */
+    .timeline-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-archival);
+      border-radius: var(--radius-md);
+      padding: 7px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .timeline-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .timeline-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-ink);
+    }
+
+    .timeline-active-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--accent-burgundy);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .timeline-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .timeline-range {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 5px;
+      background: #DED4C5;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    @media (min-width: 821px) {
+      .timeline-range {
+        width: calc(100% * 11 / 12 + 16px);
+        margin: 0 auto;
+      }
+    }
+
+    .timeline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent-burgundy);
+      border: 2.5px solid #FCFBF8;
+      box-shadow: 0 0 0 1px var(--accent-burgundy);
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .timeline-range::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .timeline-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent-burgundy);
+      border: 2.5px solid #FCFBF8;
+      box-shadow: 0 0 0 1px var(--accent-burgundy);
+      cursor: pointer;
+    }
+
+    .timeline-ticks {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    @media (max-width: 820px) {
+      .timeline-ticks {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 3px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .timeline-ticks {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .timeline-tick-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      font-weight: 600;
+      line-height: 1.15;
+      padding: 2px 2px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .timeline-tick-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+    }
+
+    .timeline-tick-btn.is-current {
+      background: #F4E6EB;
+      border-color: #D4A4B5;
+      color: var(--accent-burgundy);
+      font-weight: 700;
+    }
+
+    /* Panel boczny przycisków sterujących */
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-archival);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: calc(100vh - 156px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1080px) {
+      .controls-panel {
+        max-height: none;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #EAE2D6;
+    }
+
+    .control-group:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .group-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 0.67rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-ink);
+    }
+
+    .btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .layer-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-archival);
+      background: #F7F3EC;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.61rem;
+      font-weight: 500;
+      line-height: 1.12;
+      padding: 3.5px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      text-align: left;
+    }
+
+    .layer-btn:hover {
+      background: #EDE6DA;
+      color: var(--text-ink);
+    }
+
+    .layer-btn.is-active {
+      background: #FFFFFF;
+      color: var(--text-ink);
+      font-weight: 600;
+      border-color: var(--btn-accent, var(--accent-burgundy));
+      box-shadow: inset 0 0 0 1px var(--btn-accent, var(--accent-burgundy));
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(30, 27, 24, 0.2);
+    }
+
+    .swatch-hatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(30, 27, 24, 0.28);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--hatch-a, #9C7E54),
+        var(--hatch-a, #9C7E54) 2px,
+        #F7F3EC 2px,
+        #F7F3EC 4px
+      );
+    }
+
+    .swatch-line {
+      width: 12px;
+      height: 0;
+      border-top: 2.5px dashed var(--swatch-color, #4D463F);
+      flex-shrink: 0;
+    }
+
+    .swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 2px solid var(--swatch-color, var(--accent-burgundy));
+      background: #FFFFFF;
+    }
+
+    .panel-footer-credit {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 1px solid #EAE2D6;
+      font-size: 9.5px;
+      line-height: 1.1;
+      color: var(--text-muted);
+    }
+
+    /* Krótki opis stanów poniżej osi czasu na pełnej szerokości */
+    .bottom-info {
+      width: 100%;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-archival);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+    }
+
+    .info-kicker {
+      font-size: 0.62rem;
+      color: var(--accent-burgundy);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .info-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--text-ink);
+    }
+
+    .info-desc {
+      margin: 4px 0 0;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      line-height: 1.24;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-layer, .layer-btn, .action-btn, .timeline-tick-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="museum-banner">
+    <div class="museum-banner-inner">
+      <div>
+        <h1 class="brand-title">Rozwój przestrzenny Raciborza — studium kartograficzne</h1>
+        <p class="brand-source">
+          Podstawa planu: Atlas Historyczny Miast Polskich (AHMP), t. IV, z. 8 – Racibórz (oprac. M. Sepiał, skala 1:10 000, wg planu z 1938 r.) + współczesne zrzuty orientacyjne
+        </p>
+        <p class="brand-credit">Koncepcja i pomysł: Artur Wierzbicki</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-show-all" class="action-btn primary">Pokaż wszystko</button>
+        <button type="button" id="btn-clear" class="action-btn">Wyczyść</button>
+        <button type="button" id="btn-download" class="action-btn" title="Pobierz samodzielny plik HTML">Pobierz HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <main class="workspace">
+      <div class="map-column">
+        <section class="map-card" aria-label="Interaktywna mapa wektorowa rozwoju przestrzennego Raciborza">
+          <div class="map-toolbar">
+            <div class="map-status-line" id="active-summary">Aktywne warstwy · Przeciągnij mapę lub przybliż kółkiem myszy</div>
+            <div class="zoom-controls">
+              <span class="zoom-readout" id="zoom-readout">100%</span>
+              <button type="button" class="zoom-btn" id="zoom-out" title="Oddal" aria-label="Oddal mapę">−</button>
+              <button type="button" class="zoom-btn" id="zoom-in" title="Przybliż" aria-label="Przybliż mapę">+</button>
+              <button type="button" class="zoom-btn" id="zoom-reset" title="Resetuj widok">Reset</button>
+            </div>
+          </div>
+
+          <div class="svg-viewport">
+            <svg id="raciborz-map" viewBox="0 0 1200 840" role="img" aria-label="Schemat rozwoju przestrzennego Raciborza">
+              <defs>
+                <pattern id="paper-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                  <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#E8E1D5" stroke-width="1" />
+                </pattern>
+                <!-- Szrafowanie ukośne dla powojennych osiedli mieszkaniowych / wielkiej płyty -->
+                <pattern id="hatch-60s" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <rect width="8" height="8" fill="#B6936B" fill-opacity="0.22" />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#8A663E" stroke-width="2.2" stroke-opacity="0.55" />
+                </pattern>
+                <pattern id="hatch-70s" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+                  <rect width="8" height="8" fill="#8D0B3C" fill-opacity="0.16" />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#8D0B3C" stroke-width="2.1" stroke-opacity="0.48" />
+                </pattern>
+                <pattern id="hatch-80s" width="9" height="9" patternTransform="rotate(20 0 0)" patternUnits="userSpaceOnUse">
+                  <rect width="9" height="9" fill="#5D534A" fill-opacity="0.18" />
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#453E37" stroke-width="2.1" stroke-opacity="0.5" />
+                </pattern>
+              </defs>
+
+              <!-- Tło archiwalnego papieru -->
+              <rect x="-300" y="-300" width="1800" height="1440" fill="#F5F1EA" />
+              <rect x="-300" y="-300" width="1800" height="1440" fill="url(#paper-grid)" />
+
+              <!-- ================= WARSTWA B: ZABUDOWA WIEJSKA / DAWNE WSIE (AHMP) ================= -->
+              <!-- B3. Zabudowa wiejska w XX w. (do 1945 r.) -->
+              <g class="svg-layer is-hidden" id="layer-rural-20">
+                <g fill="#6B8E78" fill-opacity="0.30" stroke="#4E6F5A" stroke-width="1.4" stroke-opacity="0.45">
+                  <rect x="198" y="42" width="118" height="58" rx="29" transform="rotate(-18 257 71)" /> <!-- Miedonia -->
+                  <rect x="75" y="468" width="142" height="66" rx="33" transform="rotate(-12 146 501)" /> <!-- Ocice -->
+                  <rect x="349" y="752" width="118" height="52" rx="26" transform="rotate(6 408 778)" /> <!-- Sudół -->
+                  <rect x="362" y="670" width="124" height="52" rx="26" transform="rotate(-6 424 696)" /> <!-- Studzienna -->
+                  <rect x="975" y="425" width="152" height="80" rx="40" transform="rotate(14 1051 465)" /> <!-- Brzezie -->
+                  <rect x="945" y="96" width="148" height="68" rx="34" transform="rotate(-24 1019 130)" /> <!-- Markowice -->
+                  <rect x="838" y="390" width="88" height="56" rx="28" transform="rotate(-10 882 418)" /> <!-- Płonia -->
+                </g>
+              </g>
+
+              <!-- B2. Zabudowa wiejska w XIX w. -->
+              <g class="svg-layer is-hidden" id="layer-rural-19">
+                <g fill="#84A478" fill-opacity="0.36" stroke="#5D7D51" stroke-width="1.4" stroke-opacity="0.48">
+                  <rect x="218" y="56" width="88" height="40" rx="20" transform="rotate(-18 262 76)" /> <!-- Miedonia -->
+                  <rect x="210" y="182" width="136" height="66" rx="33" transform="rotate(42 278 215)" /> <!-- Stara Wieś -->
+                  <rect x="280" y="346" width="96" height="44" rx="22" transform="rotate(12 328 368)" /> <!-- Proszowiec -->
+                  <rect x="102" y="482" width="102" height="46" rx="23" transform="rotate(-12 153 505)" /> <!-- Ocice -->
+                  <rect x="363" y="760" width="90" height="36" rx="18" transform="rotate(6 408 778)" /> <!-- Sudół -->
+                  <rect x="377" y="677" width="94" height="38" rx="19" transform="rotate(-6 424 696)" /> <!-- Studzienna -->
+                  <rect x="692" y="178" width="136" height="62" rx="31" transform="rotate(-14 760 209)" /> <!-- Ostróg -->
+                  <rect x="848" y="398" width="68" height="40" rx="20" transform="rotate(-10 882 418)" /> <!-- Płonia -->
+                  <rect x="968" y="110" width="104" height="44" rx="22" transform="rotate(-24 1020 132)" /> <!-- Markowice -->
+                  <rect x="998" y="438" width="108" height="52" rx="26" transform="rotate(14 1052 464)" /> <!-- Brzezie -->
+                </g>
+              </g>
+
+              <!-- B1. Zabudowa wiejska w XVIII w. -->
+              <g class="svg-layer is-hidden" id="layer-rural-18">
+                <g fill="#5C8568" fill-opacity="0.46" stroke="#3F6249" stroke-width="1.4" stroke-opacity="0.55">
+                  <rect x="236" y="66" width="56" height="24" rx="12" transform="rotate(-18 264 78)" /> <!-- Miedonia -->
+                  <rect x="240" y="200" width="88" height="38" rx="19" transform="rotate(42 284 219)" /> <!-- Stara Wieś -->
+                  <rect x="122" y="492" width="64" height="28" rx="14" transform="rotate(-12 154 506)" /> <!-- Ocice -->
+                  <rect x="378" y="766" width="60" height="24" rx="12" transform="rotate(6 408 778)" /> <!-- Sudół -->
+                  <rect x="392" y="683" width="64" height="26" rx="13" transform="rotate(-6 424 696)" /> <!-- Studzienna -->
+                  <rect x="714" y="192" width="88" height="36" rx="18" transform="rotate(-14 758 210)" /> <!-- Ostróg -->
+                  <rect x="860" y="406" width="44" height="24" rx="12" transform="rotate(-10 882 418)" /> <!-- Płonia -->
+                  <rect x="990" y="118" width="64" height="28" rx="14" transform="rotate(-24 1022 132)" /> <!-- Markowice -->
+                  <rect x="1020" y="448" width="68" height="32" rx="16" transform="rotate(14 1054 464)" /> <!-- Brzezie -->
+                </g>
+              </g>
+
+              <!-- ================= WARSTWA A: ZABUDOWA MIEJSKA I PRZEDMIEŚCIA (AHMP) ================= -->
+              <!-- A4. Zabudowa miejska w XX w. (do 1945 r.) -->
+              <g class="svg-layer is-hidden" id="layer-urban-20">
+                <g fill="#6D547A" fill-opacity="0.25" stroke="#533D5E" stroke-width="1.5" stroke-opacity="0.42">
+                  <!-- Ekspansja miejska: Nowe Zagrody, rejon Londzina/Starej Wsi, Bosacz, Ostróg, Płonia -->
+                  <path d="M 275 235 C 315 190, 415 215, 495 275 C 585 312, 685 335, 745 380 C 795 420, 785 520, 742 585 C 685 636, 555 648, 422 652 C 315 654, 270 595, 285 495 C 296 420, 240 285, 275 235 Z" />
+                  <rect x="660" y="175" width="166" height="84" rx="42" transform="rotate(-12 743 217)" />
+                  <rect x="836" y="384" width="92" height="62" rx="31" transform="rotate(-10 882 415)" />
+                </g>
+              </g>
+
+              <!-- A3. Zabudowa miejska w XIX w. -->
+              <g class="svg-layer is-hidden" id="layer-urban-19">
+                <g fill="#8D0B3C" fill-opacity="0.28" stroke="#6D082E" stroke-width="1.5" stroke-opacity="0.48">
+                  <path d="M 358 315 C 405 275, 502 292, 578 335 C 655 352, 728 386, 755 448 C 772 505, 742 572, 675 600 C 590 632, 458 632, 378 585 C 325 552, 330 468, 346 410 C 358 366, 335 338, 358 315 Z" />
+                </g>
+              </g>
+
+              <!-- A2. Przedmieścia w XVIII w. -->
+              <g class="svg-layer" id="layer-urban-18">
+                <g fill="#B9644A" fill-opacity="0.34" stroke="#964932" stroke-width="1.5" stroke-opacity="0.52">
+                  <!-- Przedmieście Wielkie (zachód / Plac Wolności / Londzina) -->
+                  <rect x="405" y="376" width="96" height="82" rx="36" />
+                  <!-- Przedmieście Odrzańskie (północ / Rondo Zamkowe / Most) -->
+                  <rect x="572" y="322" width="84" height="62" rx="28" />
+                  <!-- Przedmieście Nowe (południe / Opawska / Drzymały) -->
+                  <rect x="462" y="484" width="144" height="70" rx="32" />
+                  <!-- Przedmieście Bosacz (wschód / Podwale / Nowomiejska) -->
+                  <rect x="646" y="408" width="76" height="64" rx="28" />
+                </g>
+              </g>
+
+              <!-- A1. Miasto do XV w. (rdzeń w obrębie dawnych murów) -->
+              <g class="svg-layer" id="layer-urban-15">
+                <rect x="480" y="372" width="140" height="126" rx="42" fill="#C98A42" fill-opacity="0.48" stroke="#945C1D" stroke-width="1.8" stroke-opacity="0.65" />
+              </g>
+
+              <!-- ================= WARSTWA C: OSIEDLA MIESZKANIOWE / WIELKA PŁYTA (SZRAFOWANE) ================= -->
+              <!-- Lata 60. XX w. (odbudowa śródmieścia + pierwsze bloki przy Opawskiej / Nowych Zagrodach) -->
+              <g class="svg-layer is-hidden" id="layer-estate-60">
+                <g fill="url(#hatch-60s)" stroke="#8A663E" stroke-width="1.8" stroke-dasharray="4 3">
+                  <rect x="478" y="518" width="108" height="64" rx="28" />
+                  <rect x="582" y="388" width="78" height="58" rx="24" />
+                  <rect x="385" y="485" width="88" height="54" rx="24" />
+                </g>
+              </g>
+
+              <!-- Lata 70. XX w. (wielka płyta: rejon ul. Opawskiej / Nowych Zagrodów i Ostroga) -->
+              <g class="svg-layer is-hidden" id="layer-estate-70">
+                <g fill="url(#hatch-70s)" stroke="#8D0B3C" stroke-width="1.8" stroke-dasharray="5 3">
+                  <rect x="310" y="545" width="152" height="84" rx="36" transform="rotate(-24 386 587)" /> <!-- Nowe Zagrody / Opawska -->
+                  <rect x="678" y="152" width="156" height="72" rx="34" transform="rotate(-12 756 188)" /> <!-- Ostróg -->
+                  <rect x="525" y="575" width="122" height="66" rx="30" /> <!-- rejon Drzymały / Mariańskiej -->
+                </g>
+              </g>
+
+              <!-- Lata 80. XX w. (rozbudowa blokowisk: zachodnie Nowe Zagrody, Ocice, Ostróg, Stara Wieś) -->
+              <g class="svg-layer is-hidden" id="layer-estate-80">
+                <g fill="url(#hatch-80s)" stroke="#453E37" stroke-width="1.8" stroke-dasharray="6 3">
+                  <rect x="218" y="425" width="126" height="72" rx="34" transform="rotate(-12 281 461)" /> <!-- rejon Ocicka / Katowicka -->
+                  <rect x="242" y="618" width="136" height="68" rx="32" transform="rotate(-26 310 652)" /> <!-- południowa Opawska -->
+                  <rect x="768" y="182" width="114" height="58" rx="28" transform="rotate(-6 825 211)" /> <!-- wschodni Ostróg -->
+                  <rect x="268" y="254" width="110" height="56" rx="26" transform="rotate(36 323 282)" /> <!-- Stara Wieś / Kozielska -->
+                </g>
+              </g>
+
+              <!-- ================= INFRASTRUKTURA WODNA ================= -->
+              <!-- Zbiornik Racibórz Dolny (po 2000 r., oddany do użytku w 2020 r.) -->
+              <g class="svg-layer is-hidden" id="layer-zbiornik-raciborz">
+                <path d="M 744 732 C 772 704, 870 698, 924 724 C 958 742, 960 792, 930 818 C 892 838, 784 838, 744 816 C 720 798, 724 756, 744 732 Z"
+                      fill="#4FA3D1" fill-opacity="0.22" stroke="#2D7CA8" stroke-width="2.2" stroke-dasharray="7 4" stroke-linejoin="round" />
+                <text x="864" y="772" font-size="10.5" font-weight="700" fill="#1F597A" stroke="#F5F1EA" stroke-width="3.4" paint-order="stroke" text-anchor="middle">Zbiornik Racibórz</text>
+                <text x="864" y="785" font-size="9" font-weight="600" fill="#1F597A" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="middle">(po 2000 r.)</text>
+              </g>
+
+              <!-- Kanał Ulga (1934–1942) — spójne włączenie do Odry na granicy miasta powyżej Miedoni -->
+              <g class="svg-layer" id="layer-kanal-ulga">
+                <path d="M 808 728 C 874 692, 922 618, 938 492 C 950 382, 944 264, 886 184 C 822 98, 678 72, 518 72 C 432 72, 370 58, 335 20"
+                      fill="none" stroke="#DDEAF1" stroke-width="22" stroke-linecap="round" />
+                <path d="M 808 728 C 874 692, 922 618, 938 492 C 950 382, 944 264, 886 184 C 822 98, 678 72, 518 72 C 432 72, 370 58, 335 20"
+                      fill="none" stroke="#2D7CA8" stroke-width="13" stroke-linecap="round" />
+                <path d="M 808 728 C 874 692, 922 618, 938 492 C 950 382, 944 264, 886 184 C 822 98, 678 72, 518 72 C 432 72, 370 58, 335 20"
+                      fill="none" stroke="#85C7E9" stroke-width="2" stroke-dasharray="10 10" stroke-linecap="round" />
+                <text x="954" y="420" transform="rotate(-84 954 420)" font-size="11" font-weight="700" fill="#1F597A" stroke="#F5F1EA" stroke-width="3.5" paint-order="stroke" text-anchor="middle">
+                  Kanał Ulga (1934–1942)
+                </text>
+              </g>
+
+              <!-- Dawne koryto / cieki historyczne (stan archiwalny, wygaszane w widokach współczesnych) -->
+              <g class="svg-layer" id="layer-old-channel">
+                <path d="M 650 286 C 702 252, 734 218, 692 188 C 642 154, 558 176, 506 234"
+                      fill="none" stroke="#85BFE0" stroke-width="6.5" stroke-dasharray="8 6" stroke-linecap="round" />
+                <text x="568" y="159" font-size="9.5" font-style="italic" font-weight="600" fill="#2B678C" stroke="#F5F1EA" stroke-width="3.2" paint-order="stroke" text-anchor="middle">
+                  Dawne koryto / cieki hist. (stan archiwalny)
+                </text>
+              </g>
+
+              <!-- Rzeka Odra (bieg główny) -->
+              <g class="svg-layer" id="layer-odra">
+                <!-- Główny bieg Odry (pomiędzy Reymonta/Starym Miastem a Ostrogiem/Płonią) -->
+                <path d="M 796 855 C 814 730, 824 585, 816 452 C 805 344, 742 292, 652 286 C 562 280, 472 222, 412 152 C 365 96, 336 45, 326 -15"
+                      fill="none" stroke="#DDEAF1" stroke-width="30" stroke-linecap="round" />
+                <path d="M 796 855 C 814 730, 824 585, 816 452 C 805 344, 742 292, 652 286 C 562 280, 472 222, 412 152 C 365 96, 336 45, 326 -15"
+                      fill="none" stroke="#2D7CA8" stroke-width="21" stroke-linecap="round" />
+                <path d="M 796 855 C 814 730, 824 585, 816 452 C 805 344, 742 292, 652 286 C 562 280, 472 222, 412 152 C 365 96, 336 45, 326 -15"
+                      fill="none" stroke="#F5F1EA" stroke-width="17" stroke-linecap="round" />
+                <path d="M 796 855 C 814 730, 824 585, 816 452 C 805 344, 742 292, 652 286 C 562 280, 472 222, 412 152 C 365 96, 336 45, 326 -15"
+                      fill="none" stroke="#4FA3D1" stroke-width="13.5" stroke-linecap="round" />
+                <text x="530" y="258" transform="rotate(24 530 258)" font-size="11" font-weight="700" fill="#1F597A" stroke="#F5F1EA" stroke-width="3.5" paint-order="stroke" text-anchor="middle">
+                  Rzeka Odra
+                </text>
+              </g>
+
+              <!-- ================= WARSTWA D: GRANICE I ETAPY POWIĘKSZANIA MIASTA ================= -->
+              <!-- 1974–1978 -->
+              <g class="svg-layer is-hidden" id="layer-border-1974">
+                <path d="M 195 28 C 365 8, 885 15, 1098 76 C 1168 186, 1172 478, 1112 580 C 992 664, 845 796, 695 812 C 555 834, 335 828, 165 738 C 52 645, 34 495, 84 388 C 132 282, 138 78, 195 28 Z"
+                      fill="none" stroke="#261316" stroke-width="2.8" stroke-dasharray="14 6 3 6" stroke-linecap="round" />
+                <rect x="845" y="34" width="134" height="22" rx="11" fill="#FCFBF8" stroke="#261316" stroke-width="1.4" />
+                <text x="912" y="49" font-size="10.5" font-weight="700" fill="#261316" text-anchor="middle">Granica 1974–1978</text>
+              </g>
+
+              <!-- 1927–1928 (Ostróg, Studzienna, Ocice) -->
+              <g class="svg-layer is-hidden" id="layer-border-1927">
+                <path d="M 272 152 C 425 112, 765 118, 868 182 C 948 222, 976 348, 956 468 C 932 548, 795 692, 680 718 C 615 734, 540 732, 485 742 C 415 752, 345 736, 285 685 C 215 622, 118 538, 126 468 C 136 382, 195 198, 272 152 Z"
+                      fill="none" stroke="#2C6E58" stroke-width="2.8" stroke-dasharray="12 6" stroke-linecap="round" />
+                <rect x="768" y="128" width="114" height="21" rx="10.5" fill="#FCFBF8" stroke="#2C6E58" stroke-width="1.4" />
+                <text x="825" y="142" font-size="10.5" font-weight="700" fill="#2C6E58" text-anchor="middle">Granica 1927–1928</text>
+              </g>
+
+              <!-- 1910 r. (Płonia) -->
+              <g class="svg-layer is-hidden" id="layer-border-1910">
+                <path d="M 285 230 C 378 188, 622 222, 736 272 C 815 268, 895 275, 932 325 C 954 368, 956 445, 916 472 C 865 496, 815 478, 772 482 C 742 548, 665 628, 522 638 C 392 648, 302 586, 290 486 C 278 386, 232 268, 285 230 Z"
+                      fill="none" stroke="#2D5A88" stroke-width="2.6" stroke-dasharray="9 6" stroke-linecap="round" />
+                <rect x="845" y="330" width="94" height="21" rx="10.5" fill="#FCFBF8" stroke="#2D5A88" stroke-width="1.4" />
+                <text x="892" y="344" font-size="10.5" font-weight="700" fill="#2D5A88" text-anchor="middle">1910 (Płonia)</text>
+              </g>
+
+              <!-- 1902 r. (Stara Wieś i Proszowiec) -->
+              <g class="svg-layer is-hidden" id="layer-border-1902">
+                <path d="M 235 198 C 308 165, 458 230, 556 308 C 655 322, 745 352, 768 436 C 788 506, 740 582, 650 612 C 535 642, 382 622, 322 538 C 285 486, 302 412, 268 338 C 236 268, 204 222, 235 198 Z"
+                      fill="none" stroke="#5E3A73" stroke-width="2.6" stroke-dasharray="8 5" stroke-linecap="round" />
+                <rect x="155" y="256" width="124" height="21" rx="10.5" fill="#FCFBF8" stroke="#5E3A73" stroke-width="1.4" />
+                <text x="217" y="270" font-size="10.5" font-weight="700" fill="#5E3A73" text-anchor="middle">1902 (Stara Wieś)</text>
+              </g>
+
+              <!-- 1900 r. (Bosacz) -->
+              <g class="svg-layer is-hidden" id="layer-border-1900">
+                <path d="M 382 332 C 448 292, 555 312, 632 335 C 718 352, 775 395, 768 475 C 762 552, 692 602, 588 618 C 468 635, 365 602, 338 525 C 318 468, 345 362, 382 332 Z"
+                      fill="none" stroke="#9C2A50" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round" />
+                <rect x="642" y="576" width="98" height="21" rx="10.5" fill="#FCFBF8" stroke="#9C2A50" stroke-width="1.4" />
+                <text x="691" y="590" font-size="10.5" font-weight="700" fill="#9C2A50" text-anchor="middle">1900 (Bosacz)</text>
+              </g>
+
+              <!-- 1860 r. (Nowe Zagrody) -->
+              <g class="svg-layer is-hidden" id="layer-border-1860">
+                <path d="M 412 342 C 472 312, 585 322, 658 348 C 708 372, 712 465, 672 532 C 618 595, 455 642, 355 595 C 315 572, 348 485, 378 420 C 398 378, 388 355, 412 342 Z"
+                      fill="none" stroke="#8D0B3C" stroke-width="2.6" stroke-dasharray="6 4" stroke-linecap="round" />
+                <rect x="332" y="542" width="132" height="21" rx="10.5" fill="#FCFBF8" stroke="#8D0B3C" stroke-width="1.4" />
+                <text x="398" y="556" font-size="10.5" font-weight="700" fill="#8D0B3C" text-anchor="middle">1860 (Nowe Zagrody)</text>
+              </g>
+
+              <!-- Lata 30. XIX w. -->
+              <g class="svg-layer is-hidden" id="layer-border-1830">
+                <path d="M 422 365 C 475 332, 578 318, 642 338 C 688 358, 705 432, 675 495 C 638 548, 535 568, 458 538 C 408 515, 392 425, 422 365 Z"
+                      fill="none" stroke="#9A5B25" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" />
+              </g>
+
+              <!-- Mury miejskie (XVIII w.) -->
+              <g class="svg-layer" id="layer-border-walls">
+                <rect x="478" y="370" width="144" height="130" rx="44" fill="none" stroke="#6E1420" stroke-width="2.8" stroke-dasharray="6 4" />
+                <circle cx="478" cy="414" r="3.8" fill="#6E1420" />
+                <circle cx="536" cy="500" r="3.8" fill="#6E1420" />
+                <circle cx="592" cy="374" r="3.8" fill="#6E1420" />
+              </g>
+
+              <!-- Etykiety historycznych wsi i dzielnic (nad plackami dla pełnej czytelności) -->
+              <g class="svg-layer" id="layer-district-names" stroke="#F5F1EA" stroke-width="3.2" paint-order="stroke" style="pointer-events:none;">
+                <text x="255" y="76" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">MIEDONIA</text>
+                <text x="224" y="172" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">STARA WIEŚ</text>
+                <text x="330" y="368" font-size="10.5" font-weight="700" fill="#5C544B" text-anchor="middle">PROSZOWIEC</text>
+                <text x="150" y="506" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">OCICE</text>
+                <text x="392" y="632" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">NOWE ZAGRODY</text>
+                <text x="408" y="782" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">SUDÓŁ</text>
+                <text x="424" y="700" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">STUDZIENNA</text>
+                <text x="706" y="432" font-size="10.5" font-weight="700" fill="#5C544B" text-anchor="middle">BOSACZ</text>
+                <text x="758" y="206" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">OSTRÓG</text>
+                <text x="882" y="422" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">PŁONIA</text>
+                <text x="1020" y="132" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">MARKOWICE</text>
+                <text x="1095" y="218" font-size="10.5" font-weight="700" fill="#5C544B" text-anchor="middle">OBORA</text>
+                <text x="1054" y="486" font-size="11.5" font-weight="700" fill="#5C544B" text-anchor="middle">BRZEZIE</text>
+              </g>
+
+              <!-- ================= WARSTWA STAŁA NAD STREFAMI: WSPÓŁCZESNE ULICE ("KOTWICA") ================= -->
+              <!-- UWAGA TOPOLOGICZNA: ul. Reymonta biegnie bliżej Odry (NE), ul. Londzina równolegle na SW od niej — NIE krzyżują się! -->
+              <g class="svg-layer" id="layer-modern-streets">
+                <g fill="none" stroke="#2D2926" stroke-opacity="0.56" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- ul. Reymonta (wzdłuż lewego brzegu Odry do Ronda Zamkowego) -->
+                  <path d="M 272 86 L 392 204 L 516 306 L 648 362" stroke-width="3" />
+                  <!-- ul. Londzina / Kozielska (z Placu Wolności na NW równolegle do Reymonta, bez przecięcia!) -->
+                  <path d="M 465 412 L 378 318 L 282 214 L 185 110 L 122 44" stroke-width="2.6" />
+                  <!-- Łączniki poprzeczne między Reymonta i Londzina (Drewniana i Stalmacha) -->
+                  <path d="M 465 412 L 516 306" stroke-width="2.2" />
+                  <path d="M 378 318 L 320 382" stroke-width="2.0" />
+
+                  <!-- Most Zamkowy -> ul. Bosacka -> ul. Rybnicka (Ostróg / Płonia / Brzezie) -->
+                  <path d="M 648 362 L 664 282 L 785 288 L 992 312 L 1148 346" stroke-width="3" />
+                  <!-- ul. Nowomiejska -> ul. Pocztowa -> ul. Kolejowa -->
+                  <path d="M 648 362 L 748 384 L 764 426 L 735 515 L 705 636 L 675 768" stroke-width="2.8" />
+                  <!-- ul. Podwale -> ul. Drzymały -> ul. Opawska (kier. Pietraszyn / Opawa) -->
+                  <path d="M 648 362 L 656 472 L 662 526 L 588 566 L 495 568 L 382 658 L 205 798" stroke-width="3" />
+                  <!-- ul. Bogumińska (DK45) — oś wylotowa na południe od centrum (Studzienna wyżej i Sudół niżej po zachodniej stronie drogi) -->
+                  <path d="M 441 611 L 474 692 L 502 774 L 524 844" stroke-width="2.5" />
+                  <!-- ul. Wojska Polskiego -->
+                  <path d="M 465 412 L 485 514 L 495 568" stroke-width="2.8" />
+                  <!-- ul. Długa (przez Rynek) -->
+                  <path d="M 465 412 L 535 440 L 576 450" stroke-width="2.5" />
+                  <!-- ul. Browarna -->
+                  <path d="M 552 380 L 522 465 L 495 568" stroke-width="2.4" />
+                  <!-- ul. Odrzańska -->
+                  <path d="M 615 352 L 592 426 L 576 456" stroke-width="2.4" />
+                  <!-- ul. Ocicka / Głubczycka (zachód) -->
+                  <path d="M 465 412 L 325 452 L 145 504 L 45 532" stroke-width="2.2" />
+                  <!-- Nowe połączenie wylotowe na NE od węzła przy Zamku Piastowskim przez Ostróg i Markowice -->
+                  <path d="M 664 282 Q 855 192, 1128 104" stroke-width="2.4" />
+                </g>
+
+                <!-- Drobne etykiety współczesnych ulic -->
+                <g font-size="9.5" font-weight="600" fill="#261316" fill-opacity="0.86" stroke="#F5F1EA" stroke-width="3.2" paint-order="stroke" text-anchor="middle" style="pointer-events:none;">
+                  <text x="454" y="254" transform="rotate(39 454 254)">ul. Reymonta</text>
+                  <text x="336" y="280" transform="rotate(47 336 280)">ul. Londzina</text>
+                  <text x="468" y="492" transform="rotate(79 468 492)">ul. Wojska Polskiego</text>
+                  <text x="314" y="714" transform="rotate(-38 314 714)">ul. Opawska</text>
+                  <text x="520" y="772" transform="rotate(68 520 772)">ul. Bogumińska (DK45)</text>
+                  <text x="515" y="432" transform="rotate(21 515 432)">ul. Długa</text>
+                  <text x="526" y="508" transform="rotate(-71 526 508)">ul. Browarna</text>
+                  <text x="615" y="408" transform="rotate(-68 615 408)">ul. Odrzańska</text>
+                  <text x="768" y="468" transform="rotate(-74 768 468)">ul. Pocztowa</text>
+                  <text x="708" y="368" transform="rotate(13 708 368)">ul. Nowomiejska</text>
+                  <text x="762" y="280" transform="rotate(4 762 280)">ul. Bosacka</text>
+                  <text x="605" y="558" transform="rotate(-24 605 558)">ul. Drzymały</text>
+                  <text x="692" y="678" transform="rotate(-76 692 678)">ul. Kolejowa</text>
+                </g>
+              </g>
+
+              <!-- ================= WARSTWA STAŁA: RYNEK, KOŚCIOŁY I ZAMEK ================= -->
+              <g class="svg-layer" id="layer-landmarks">
+                <!-- Pusty jasny plac Rynku -->
+                <rect x="534" y="418" width="38" height="34" rx="9" fill="#FCFBF8" stroke="#2D2926" stroke-width="2" />
+                <text x="553" y="438" font-size="9" font-weight="700" fill="#1E1B18" text-anchor="middle">Rynek</text>
+
+                <!-- ZACHOWANE OBIEKTY (PEŁNY KSZTAŁT) -->
+                <!-- Zamek Piastowski (Ostróg) -->
+                <g transform="translate(634, 248)">
+                  <rect x="-12" y="-10" width="24" height="20" rx="6" fill="#8D0B3C" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M -6 -2 H 6 V 5 H -6 Z M -6 -5 H -2 V -2 H -6 Z M 2 -5 H 6 V -2 H 2 Z" fill="#FFFFFF" />
+                  <text x="0" y="-15" font-size="9.5" font-weight="700" fill="#261316" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="middle">Zamek Piastowski</text>
+                </g>
+
+                <!-- Kościół Wniebowzięcia NMP (Fara) -->
+                <g transform="translate(578, 466)">
+                  <circle r="8.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4.5 V 4.5 M -3.5 -1 H 3.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                  <text x="13" y="4" font-size="9" font-weight="700" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="start">Fara (WNMP)</text>
+                </g>
+
+                <!-- Kościół św. Jakuba -->
+                <g transform="translate(580, 420)">
+                  <circle r="8.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4.5 V 4.5 M -3.5 -1 H 3.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                  <text x="13" y="2" font-size="9" font-weight="700" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="start">św. Jakuba</text>
+                </g>
+
+                <!-- Kościół św. Ducha (ob. Muzeum w Raciborzu) -->
+                <g transform="translate(518, 404)">
+                  <circle r="7.5" fill="#4D463F" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                  <text x="-11" y="-5" font-size="8.5" font-weight="600" fill="#261316" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="end">św. Ducha (Muzeum)</text>
+                </g>
+
+                <!-- Kościół św. Mikołaja (Stara Wieś — przy ul. Kozielskiej/Londzina) -->
+                <g transform="translate(274, 214)">
+                  <circle r="7.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                  <text x="-12" y="4" font-size="8.5" font-weight="600" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="end">św. Mikołaja</text>
+                </g>
+
+                <!-- Kościół Matki Bożej (Nowe Zagrody) -->
+                <g transform="translate(415, 594)">
+                  <circle r="7.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                  <text x="11" y="4" font-size="8.5" font-weight="600" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="start">Matki Bożej</text>
+                </g>
+
+                <!-- Kościół św. Jana Chrzciciela (Ostróg) -->
+                <g transform="translate(718, 224)">
+                  <circle r="7.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                  <text x="11" y="3" font-size="8.5" font-weight="600" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="start">św. Jana (Ostróg)</text>
+                </g>
+
+                <!-- Kościół św. Mateusza i Macieja (Brzezie) -->
+                <g transform="translate(1054, 456)">
+                  <circle r="7.5" fill="#261316" stroke="#FFFFFF" stroke-width="1.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                  <text x="0" y="-12" font-size="8.5" font-weight="600" fill="#1E1B18" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="middle">Brzezie</text>
+                </g>
+
+                <!-- NIEZACHOWANE OBIEKTY (PRZERYWANY KONTUR) -->
+                <!-- Kościół św. Piotra i Pawła / Bożogrobców (rozebr. 1823) -->
+                <g transform="translate(618, 336)">
+                  <circle r="8.5" fill="#F5F1EA" fill-opacity="0.88" stroke="#8D0B3C" stroke-width="2" stroke-dasharray="3.5 2.5" />
+                  <path d="M 0 -4 V 4 M -3 -1 H 3" stroke="#8D0B3C" stroke-width="1.5" stroke-linecap="round" />
+                  <text x="-12" y="-5" font-size="8.5" font-weight="600" fill="#8D0B3C" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="end">św. Piotra (niezach.)</text>
+                </g>
+
+                <!-- Dawny kościół św. Mikołaja (rozebr. 1899) -->
+                <g transform="translate(298, 240)">
+                  <circle r="7.5" fill="#F5F1EA" fill-opacity="0.88" stroke="#8D0B3C" stroke-width="1.8" stroke-dasharray="3 2.5" />
+                  <path d="M 0 -3.5 V 3.5 M -2.5 -0.8 H 2.5" stroke="#8D0B3C" stroke-width="1.3" stroke-linecap="round" />
+                </g>
+              </g>
+
+              <!-- ================= INFRASTRUKTURA KOLEJOWA I 4 STANY DWORCA ================= -->
+              <g class="svg-layer" id="layer-rail-tracks">
+                <path d="M 668 850 L 735 515 L 778 408 L 860 278 L 1015 115 L 1165 15"
+                      fill="none" stroke="#4D463F" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 668 850 L 735 515 L 778 408 L 860 278 L 1015 115 L 1165 15"
+                      fill="none" stroke="#F5F1EA" stroke-width="2" stroke-dasharray="7 7" />
+                <path id="rail-east-branch" class="svg-layer" d="M 735 515 L 765 440 L 950 285 L 1160 285"
+                      fill="none" stroke="#6E665D" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" />
+                <text x="716" y="756" transform="rotate(-79 716 756)" font-size="9.5" font-weight="600" fill="#4D463F" stroke="#F5F1EA" stroke-width="3" paint-order="stroke" text-anchor="middle">
+                  Kier. Chałupki / Wiedeń
+                </text>
+              </g>
+
+              <!-- Opcjonalna linia przerywana: Kierunek Głubczyce / Krzyżanowice / Opawa (omija środek Studziennej) -->
+              <g class="svg-layer is-hidden" id="layer-rail-glubczyce">
+                <path d="M 715 614 C 665 636, 595 640, 520 644 C 445 648, 370 662, 285 692 C 205 718, 125 748, 55 776"
+                      fill="none" stroke="#7B3E4B" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round" />
+                <text x="188" y="718" transform="rotate(-17 188 718)" font-size="9" font-weight="700" fill="#7B3E4B" stroke="#F5F1EA" stroke-width="3.2" paint-order="stroke" text-anchor="middle">
+                  Kier. Głubczyce / Krzyżanowice / Opawa
+                </text>
+              </g>
+
+              <!-- Stan 1: Kolej 1846–1847 -->
+              <g class="svg-layer" id="layer-station-1846">
+                <g transform="translate(736, 515)">
+                  <rect x="-24" y="-13" width="48" height="26" rx="13" fill="#5E3A73" stroke="#FFFFFF" stroke-width="2" />
+                  <text x="0" y="3.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1846</text>
+                  <rect x="28" y="-12" width="128" height="22" rx="11" fill="#FCFBF8" stroke="#5E3A73" stroke-width="1.5" />
+                  <text x="92" y="2.5" font-size="10" font-weight="700" fill="#5E3A73" text-anchor="middle">Dworzec 1846–1847</text>
+                </g>
+              </g>
+
+              <!-- Stan 2: Dworzec 1945 (zniszczony) -->
+              <g class="svg-layer is-hidden" id="layer-station-1945">
+                <g transform="translate(736, 515)">
+                  <rect x="-24" y="-13" width="48" height="26" rx="12" fill="#FDF2F4" stroke="#8D0B3C" stroke-width="2.4" stroke-dasharray="5 3.5" />
+                  <path d="M -8 -5 L 8 5 M 8 -5 L -8 5" stroke="#8D0B3C" stroke-width="2.2" stroke-linecap="round" />
+                  <rect x="28" y="-12" width="134" height="22" rx="11" fill="#FCFBF8" stroke="#8D0B3C" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <text x="95" y="2.5" font-size="10" font-weight="700" fill="#8D0B3C" text-anchor="middle">Ruina dworca (1945)</text>
+                </g>
+              </g>
+
+              <!-- Stan 3: Dworzec 1979 -->
+              <g class="svg-layer is-hidden" id="layer-station-1979">
+                <g transform="translate(736, 515)">
+                  <rect x="-26" y="-13" width="52" height="26" rx="8" fill="#9A5B25" stroke="#FFFFFF" stroke-width="2" />
+                  <text x="0" y="3.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1979</text>
+                  <rect x="30" y="-12" width="138" height="22" rx="11" fill="#FCFBF8" stroke="#9A5B25" stroke-width="1.5" />
+                  <text x="99" y="2.5" font-size="10" font-weight="700" fill="#7C471A" text-anchor="middle">Dworzec 1979 (wyb. 2022)</text>
+                </g>
+              </g>
+
+              <!-- Stan 4: Dworzec 2024 -->
+              <g class="svg-layer is-hidden" id="layer-station-2024">
+                <g transform="translate(736, 515)">
+                  <rect x="-26" y="-14" width="52" height="28" rx="14" fill="#2C6E58" stroke="#FFFFFF" stroke-width="2" />
+                  <text x="0" y="3.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2024</text>
+                  <rect x="30" y="-12" width="138" height="22" rx="11" fill="#FCFBF8" stroke="#2C6E58" stroke-width="1.6" />
+                  <text x="99" y="2.5" font-size="10" font-weight="700" fill="#2C6E58" text-anchor="middle">Nowy Dworzec (X 2024)</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- PANEL PRZYCISKÓW STERUJĄCYCH -->
+      <aside class="controls-panel" aria-label="Sterowanie warstwami mapy">
+        <div class="control-group">
+          <h2 class="group-title">A. Zabudowa miejska i przedmieścia (AHMP)</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn is-active" data-layer="urban-15" style="--btn-accent:#945C1D">
+              <span class="swatch" style="background:#C98A42"></span>
+              Miasto do XV w.
+            </button>
+            <button type="button" class="layer-btn is-active" data-layer="urban-18" style="--btn-accent:#964932">
+              <span class="swatch" style="background:#B9644A"></span>
+              Przedmieścia w XVIII w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="urban-19" style="--btn-accent:#8D0B3C">
+              <span class="swatch" style="background:#8D0B3C"></span>
+              Zabudowa miejska w XIX w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="urban-20" style="--btn-accent:#533D5E">
+              <span class="swatch" style="background:#6D547A"></span>
+              Zabudowa miejska w XX w. (do 1945 r.)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="group-title">B. Zabudowa wiejska / dawne wsie (AHMP)</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn" data-layer="rural-18" style="--btn-accent:#3F6249">
+              <span class="swatch" style="background:#5C8568"></span>
+              Zabudowa wiejska w XVIII w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="rural-19" style="--btn-accent:#5D7D51">
+              <span class="swatch" style="background:#84A478"></span>
+              Zabudowa wiejska w XIX w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="rural-20" style="--btn-accent:#4E6F5A">
+              <span class="swatch" style="background:#6B8E78"></span>
+              Zabudowa wiejska w XX w. (do 1945 r.)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="group-title">C. Osiedla mieszkaniowe / wielka płyta</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn" data-layer="estate-60" style="--btn-accent:#8A663E">
+              <span class="swatch-hatch" style="--hatch-a:#8A663E"></span>
+              Lata 60. XX w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="estate-70" style="--btn-accent:#8D0B3C">
+              <span class="swatch-hatch" style="--hatch-a:#8D0B3C"></span>
+              Lata 70. XX w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="estate-80" style="--btn-accent:#453E37">
+              <span class="swatch-hatch" style="--hatch-a:#453E37"></span>
+              Lata 80. XX w.
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="group-title">D. Granice i etapy powiększania miasta</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn is-active" data-layer="border-walls" style="--btn-accent:#6E1420">
+              <span class="swatch-line" style="--swatch-color:#6E1420"></span>
+              Mury miejskie (XVIII w.)
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1830" style="--btn-accent:#9A5B25">
+              <span class="swatch-line" style="--swatch-color:#9A5B25"></span>
+              Lata 30. XIX w.
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1860" style="--btn-accent:#8D0B3C">
+              <span class="swatch-line" style="--swatch-color:#8D0B3C"></span>
+              1860 r.
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1900" style="--btn-accent:#9C2A50">
+              <span class="swatch-line" style="--swatch-color:#9C2A50"></span>
+              1900 r.
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1902" style="--btn-accent:#5E3A73">
+              <span class="swatch-line" style="--swatch-color:#5E3A73"></span>
+              1902 r.
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1910" style="--btn-accent:#2D5A88">
+              <span class="swatch-line" style="--swatch-color:#2D5A88"></span>
+              1910 r.
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1927" style="--btn-accent:#2C6E58">
+              <span class="swatch-line" style="--swatch-color:#2C6E58"></span>
+              1927–1928
+            </button>
+            <button type="button" class="layer-btn" data-layer="border-1974" style="--btn-accent:#261316">
+              <span class="swatch-line" style="--swatch-color:#261316"></span>
+              1974–1978
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="group-title">E. Woda i kolej / dworzec</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn is-active" data-layer="odra" style="--btn-accent:#2D7CA8">
+              <span class="swatch" style="background:#4FA3D1"></span>
+              Rzeka Odra
+            </button>
+            <button type="button" class="layer-btn is-active" data-layer="old-channel" style="--btn-accent:#2B678C">
+              <span class="swatch-line" style="--swatch-color:#5AA5CE"></span>
+              Dawne koryto / cieki historyczne (stan archiwalny)
+            </button>
+            <button type="button" class="layer-btn is-active" data-layer="kanal-ulga" style="--btn-accent:#2D7CA8">
+              <span class="swatch" style="background:#2D7CA8"></span>
+              Kanał Ulga (1934–1942)
+            </button>
+            <button type="button" class="layer-btn" data-layer="zbiornik-raciborz" style="--btn-accent:#2D7CA8">
+              <span class="swatch" style="background:rgba(79,163,209,0.45); border-color:#2D7CA8;"></span>
+              Zbiornik Racibórz (po 2000 r.)
+            </button>
+          </div>
+          <div class="btn-grid" style="margin-top:4px;">
+            <button type="button" class="layer-btn is-active" data-station="1846" style="--btn-accent:#5E3A73">
+              <span class="swatch-dot" style="--swatch-color:#5E3A73"></span>
+              Kolej 1846–1847
+            </button>
+            <button type="button" class="layer-btn" data-station="1945" style="--btn-accent:#8D0B3C">
+              <span class="swatch-dot" style="--swatch-color:#8D0B3C"></span>
+              Dworzec 1945
+            </button>
+            <button type="button" class="layer-btn" data-station="1979" style="--btn-accent:#9A5B25">
+              <span class="swatch-dot" style="--swatch-color:#9A5B25"></span>
+              Dworzec 1979
+            </button>
+            <button type="button" class="layer-btn" data-station="2024" style="--btn-accent:#2C6E58">
+              <span class="swatch-dot" style="--swatch-color:#2C6E58"></span>
+              Dworzec 2024
+            </button>
+            <button type="button" class="layer-btn" data-layer="rail-glubczyce" style="--btn-accent:#7B3E4B">
+              <span class="swatch-line" style="--swatch-color:#7B3E4B"></span>
+              LK193 / 177
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="group-title">F. Warstwy stałe (kotwica przestrzenna)</h2>
+          <div class="btn-grid">
+            <button type="button" class="layer-btn is-active" data-layer="modern-streets" style="--btn-accent:#2D2926">
+              <span class="swatch" style="background:#4D463F"></span>
+              Współczesne ulice
+            </button>
+            <button type="button" class="layer-btn is-active" data-layer="landmarks" style="--btn-accent:#261316">
+              <span class="swatch" style="background:#261316"></span>
+              Rynek i kościoły
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-footer-credit">
+          Koncepcja i pomysł: Artur Wierzbicki
+        </div>
+      </aside>
+    </main>
+
+    <!-- A3: SUWAK OSI CZASU ROZCIĄGNIĘTY NA CAŁEJ SZEROKOŚCI STRONY -->
+    <section class="timeline-card" aria-label="Suwak osi czasu rozwoju Raciborza">
+      <div class="timeline-header">
+        <h2 class="timeline-title">Oś czasu rozwoju przestrzennego</h2>
+        <span class="timeline-active-label" id="timeline-active-label">do XV w. · miasto lokacyjne</span>
+      </div>
+      <div class="timeline-slider-wrap">
+        <input
+          type="range"
+          id="timeline-slider"
+          class="timeline-range"
+          min="0"
+          max="11"
+          step="1"
+          value="0"
+          aria-label="Wybierz epokę rozwoju przestrzennego Raciborza"
+        />
+        <div class="timeline-ticks" id="timeline-ticks">
+          <button type="button" class="timeline-tick-btn is-current" data-era="0" title="do XV w. · miasto lokacyjne">do XV w.</button>
+          <button type="button" class="timeline-tick-btn" data-era="1" title="XVIII w. · mury miejskie XVIII w. + przedmieścia/wieś">XVIII w.</button>
+          <button type="button" class="timeline-tick-btn" data-era="2" title="Lata 30. XIX w. · granica z lat 30. XIX w.">l. 30.</button>
+          <button type="button" class="timeline-tick-btn" data-era="3" title="1860 · granica 1860 + rozwój XIX w.">1860</button>
+          <button type="button" class="timeline-tick-btn" data-era="4" title="1900–1902 · granice 1900 i 1902">1900–02</button>
+          <button type="button" class="timeline-tick-btn" data-era="5" title="1910 · granica 1910">1910</button>
+          <button type="button" class="timeline-tick-btn" data-era="6" title="1927–28 · granica 1927–28">1927–28</button>
+          <button type="button" class="timeline-tick-btn" data-era="7" title="1934–45 · Kanał Ulga, zabudowa do 1945, Dworzec 1945">1934–45</button>
+          <button type="button" class="timeline-tick-btn" data-era="8" title="Lata 60. · rozdziały A–C + osiedla lat 60.">Lata 60.</button>
+          <button type="button" class="timeline-tick-btn" data-era="9" title="Lata 70. · osiedla lat 70. + Dworzec 1979">Lata 70.</button>
+          <button type="button" class="timeline-tick-btn" data-era="10" title="Lata 80. · osiedla lat 80.">Lata 80.</button>
+          <button type="button" class="timeline-tick-btn" data-era="11" title="2024 · Dworzec 2024">2024</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KRÓTKI OPIS STANÓW PONIŻEJ -->
+    <section class="bottom-info" aria-label="Krótki opis wybranej warstwy lub etapu">
+      <article class="info-card">
+        <div class="info-kicker" id="info-kicker">Warstwa aktywna · Atlas Historyczny Miast Polskich</div>
+        <h2 class="info-title" id="info-title">Miasto do XV w. i układ lokacyjny</h2>
+        <p class="info-desc" id="info-desc">
+          Średniowieczny rdzeń Raciborza lokowanego w XIII w. w obrębie dawnych murów obronnych, z centralnym placem Rynku, kościołem parafialnym Wniebowzięcia NMP (Fara) oraz klasztornym kościołem św. Jakuba.
+        </p>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const LAYER_DESCRIPTIONS = {
+        'urban-15': {
+          kicker: 'Zabudowa miejska · do XV wieku',
+          title: 'Miasto do XV w. (rdzeń w obrębie murów)',
+          desc: 'Najstarsza strefa miejska o regularnym układzie lokacyjnym skupiona wokół Rynku. Obejmuje kościół farny Wniebowzięcia NMP, kościół św. Jakuba oraz zespół dominikanek (kościół św. Ducha, ob. Muzeum w Raciborzu), otoczona pierścieniem murów miejskich.'
+        },
+        'urban-18': {
+          kicker: 'Zabudowa miejska · XVIII wiek',
+          title: 'Przedmieścia w XVIII w.',
+          desc: 'Rozwój zabudowy przedmiejskiej poza bramami miasta: Przedmieście Wielkie (rejon obecnego Placu Wolności i wylotu ul. Londzina), Przedmieście Nowe na południu (ul. Opawska/Drzymały), Przedmieście Odrzańskie przy Moście Zamkowym oraz Bosacz.'
+        },
+        'urban-19': {
+          kicker: 'Zabudowa miejska · XIX wiek',
+          title: 'Zabudowa miejska w XIX w.',
+          desc: 'Intensywna rozbudowa po zniesieniu ograniczeń fortecznych i otwarciu kolei (1846). Powstają kwartały kamienic wzdłuż ul. Opawskiej, Wojska Polskiego i Nowomiejskiej, a także dzielnice Nowe Zagrody i Bosacz.'
+        },
+        'urban-20': {
+          kicker: 'Zabudowa miejska · XX wiek (do 1945 r.)',
+          title: 'Zabudowa miejska w XX w. (do 1945 r.)',
+          desc: 'Międzywojenne osiedla mieszkaniowe i przedwojenne inwestycje na obrzeżach Starej Wsi, Proszowca, Nowych Zagród, Ostroga i Płoni według planu z 1938 r. (oprac. M. Sepiał, AHMP).'
+        },
+        'rural-18': {
+          kicker: 'Zabudowa wiejska · XVIII wiek',
+          title: 'Zabudowa wiejska w XVIII w.',
+          desc: 'Historyczne rdzenie dawnych wsi podmiejskich wokół Raciborza: Stara Wieś (przy ul. Kozielskiej/Londzina), Ostróg (przy Zamku Piastowskim), Płonia, Studzienna, Ocice, Sudół, Brzezie, Markowice i Miedonia.'
+        },
+        'rural-19': {
+          kicker: 'Zabudowa wiejska · XIX wiek',
+          title: 'Zabudowa wiejska w XIX w.',
+          desc: 'Rozwój pasm wsi podmiejskich i przysiółków (Stara Wieś, Proszowiec, Ostróg, Brzezie, Studzienna, Markowice) w okresie industrializacji i rozwoju połączeń kolejowych.'
+        },
+        'rural-20': {
+          kicker: 'Zabudowa wiejska · XX wiek (do 1945 r.)',
+          title: 'Zabudowa wiejska w XX w. (do 1945 r.)',
+          desc: 'Kolonie mieszkaniowe i podmiejska zabudowa w Markowicach, Brzeziu, Sudole, Studziennej, Ocicach i Miedoni przed powojenną integracją administracyjną z miastem.'
+        },
+        'estate-60': {
+          kicker: 'Rozbudowa powojenna · lata 60. XX w.',
+          title: 'Osiedla mieszkaniowe z lat 60. XX w.',
+          desc: 'Powojenna odbudowa kwartałów śródmieścia oraz pierwsze powojenne zespoły zabudowy wielorodzinnej w rejonie Nowych Zagród i na północnym przedpolu starego miasta.'
+        },
+        'estate-70': {
+          kicker: 'Rozbudowa powojenna · lata 70. XX w.',
+          title: 'Wielka płyta — lata 70. XX w.',
+          desc: 'Intensywna budowa dużych osiedli wielkopłytowych w rejonie ul. Opawskiej i Nowych Zagród oraz na prawobrzeżnym Ostrogu, połączona z przyłączeniem sąsiednich gmin w latach 1974–1978.'
+        },
+        'estate-80': {
+          kicker: 'Rozbudowa powojenna · lata 80. XX w.',
+          title: 'Rozbudowa osiedli — lata 80. XX w.',
+          desc: 'Dalsza ekspansja zabudowy wielkopłytowej na zachodnich obrzeżach Nowych Zagród i Ocic, w rejonie Starej Wsi (ul. Kozielska) oraz we wschodniej części Ostroga.'
+        },
+        'border-walls': {
+          kicker: 'Granica historyczna · XVIII wiek',
+          title: 'Mury miejskie (XVIII w.)',
+          desc: 'Obwód średniowiecznych murów obronnych z bramami (Wielką, Nową i Odrzańską), wyznaczający granice miasta lokacyjnego aż do ich rozbiórki na przełomie XVIII i XIX wieku.'
+        },
+        'border-1830': {
+          kicker: 'Granica miejska · lata 30. XIX w.',
+          title: 'Zasięg miasta w latach 30. XIX w.',
+          desc: 'Granice Raciborza po zniesieniu murów i sekularyzacji (1810 r.), obejmujące najbliższe przedmieścia poza historycznym centrum.'
+        },
+        'border-1860': {
+          kicker: 'Etap powiększania miasta · 1860 r.',
+          title: 'Przyłączenie Nowych Zagród (1860 r.)',
+          desc: 'Pierwsze duże rozszerzenie granic miasta w drugiej połowie XIX w. — włączenie Nowych Zagród wzdłuż obecnej ul. Opawskiej i Wojska Polskiego.'
+        },
+        'border-1900': {
+          kicker: 'Etap powiększania miasta · 1900 r.',
+          title: 'Przyłączenie Bosacza (1900 r.)',
+          desc: 'Włączenie osady Bosacz położonej na południowy wschód od centrum, w sąsiedztwie linii kolejowej oraz ul. Bosackiej i Podwala.'
+        },
+        'border-1902': {
+          kicker: 'Etap powiększania miasta · 1902 r.',
+          title: 'Przyłączenie Starej Wsi i Proszowca (1902 r.)',
+          desc: 'Rozszerzenie granic w kierunku północno-zachodnim — włączenie Starej Wsi (z kościołem św. Mikołaja wzniesionym w latach 1899–1902 przy ul. Kozielskiej/Londzina) oraz Proszowca.'
+        },
+        'border-1910': {
+          kicker: 'Etap powiększania miasta · 1910 r.',
+          title: 'Przyłączenie Płoni (1910 r.)',
+          desc: 'Rozszerzenie granic administracyjnych na wschód za Odrę — przyłączenie prawobrzeżnej wsi Płonia (1909–1910).'
+        },
+        'border-1927': {
+          kicker: 'Etap powiększania miasta · 1927–1928',
+          title: 'Wielkie rozszerzenie granic (1927–1928)',
+          desc: 'Włączenie prawobrzeżnego Ostroga wraz z Zamkiem Piastowskim, Studziennej na południu oraz części Ocic na zachodzie.'
+        },
+        'border-1974': {
+          kicker: 'Etap powiększania miasta · 1974–1978',
+          title: 'Współczesne granice dzielnic (1974–1978)',
+          desc: 'Włączenie w granice Raciborza okolicznych wsi: Brzezia nad Odrą, Markowic, Sudóła, Miedoni, Obory i pozostałej części Ocic.'
+        },
+        'odra': {
+          kicker: 'Hydrografia · bieg główny',
+          title: 'Rzeka Odra',
+          desc: 'Główna oś wodna miasta biegnąca między śródmieściem (ul. Reymonta na lewym brzegu) a Ostrogiem z Zamkiem Piastowskim na prawym brzegu.'
+        },
+        'old-channel': {
+          kicker: 'Hydrografia archiwalna · warstwa opcjonalna',
+          title: 'Dawne koryto / cieki historyczne (stan archiwalny)',
+          desc: 'Przerywany łuk w rejonie Zamku Piastowskiego na Ostrogu przedstawia dawne koryto i cieki historyczne (stan archiwalny), automatycznie wygaszane w widokach współczesnych.'
+        },
+        'kanal-ulga': {
+          kicker: 'Hydrotechnika · 1934–1942',
+          title: 'Kanał Ulga (1934–1942)',
+          desc: 'Przeciwpowodziowy kanał zbudowany w latach 1934–1942 po wschodniej stronie centrum, włączający się do Odry na północnej granicy miasta powyżej Miedoni i przekształcający Ostróg w sztuczną wyspę.'
+        },
+        'zbiornik-raciborz': {
+          kicker: 'Hydrotechnika współczesna · po 2000 r. (oddany w 2020 r.)',
+          title: 'Zbiornik Racibórz Dolny (po 2000 r.)',
+          desc: 'Suchy zbiornik przeciwpowodziowy Zbiornik Racibórz Dolny w dolinie Odry na południowym obrzeżu miasta (realizowany po 2000 r., oddany do użytku w 2020 r.), częściowo zachodzący na południowy obrys granic Raciborza.'
+        },
+        'rail-glubczyce': {
+          kicker: 'Kolej · linia boczna / regionalna',
+          title: 'LK193 / 177 (kier. Głubczyce / Krzyżanowice / Opawa)',
+          desc: 'Opcjonalna przerywana odnoga kolejowa LK193 / 177 odchodząca od głównej magistrali przy ul. Kolejowej w kierunku południowo-zachodnim, omijająca środek placka Studziennej.'
+        },
+        'modern-streets': {
+          kicker: 'Warstwa stała · kotwica orientacyjna',
+          title: 'Współczesne główne ulice',
+          desc: 'Siatka współczesnych ulic (m.in. Reymonta wzdłuż Odry, równoległa ul. Londzina z placu Wolności na NW, Wojska Polskiego, Opawska, ul. Bogumińska [DK45] na południe, Długa, Browarna, Odrzańska, Pocztowa, Nowomiejska, Bosacka, Drzymały, Kolejowa) jako stały punkt odniesienia.'
+        },
+        'landmarks': {
+          kicker: 'Warstwa stała · zabytki i orientacja',
+          title: 'Rynek, kościoły i Zamek Piastowski',
+          desc: 'Plac Rynku oraz zabytki: pełne kształty oznaczają obiekty zachowane (Fara WNMP, św. Jakuba, św. Ducha/Muzeum, św. Mikołaja, Matki Bożej, Zamek Piastowski), a przerywane kontury obiekty niezachowane (kościół św. Piotra i Pawła rozebr. w 1823 r., dawny kościół św. Mikołaja).'
+        }
+      };
+
+      const STATION_DESCRIPTIONS = {
+        '1846': {
+          kicker: 'Kolej i dworzec · stan 1846–1847',
+          title: 'Kolej 1846–1847 (otwarcie pierwszego dworca)',
+          desc: 'Otwarcie linii Kolei Wilhelma łączącej Racibórz z Koźlem oraz przez Chałupki w kierunku Wiednia. Węzeł przy ul. Pocztowej i Kolejowej wyznaczył wschodnią oś rozwoju XIX-wiecznego miasta.'
+        },
+        '1945': {
+          kicker: 'Kolej i dworzec · stan 1945 r.',
+          title: 'Dworzec 1945 (zniszczenie dawnego dworca)',
+          desc: 'Zniszczenie historycznego budynku dworca z XIX wieku w trakcie działań wojennych wiosną 1945 roku — oznaczone na schemacie przerywanym konturem i symbolem ruiny.'
+        },
+        '1979': {
+          kicker: 'Kolej i dworzec · stan 1979 r.',
+          title: 'Dworzec 1979 (drugi budynek dworcowy)',
+          desc: 'Drugi budynek dworca oddany w 1979 roku w tym samym węźle; uszkodzony podczas powodzi w 1997 roku i wyburzony w 2022 roku.'
+        },
+        '2024': {
+          kicker: 'Kolej i dworzec · stan X 2024 r.',
+          title: 'Dworzec 2024 (otwarcie nowego dworca)',
+          desc: 'Nowy gmach dworca kolejowego w Raciborzu otwarty w październiku 2024 roku przy ul. Pocztowej i Placu Dworcowym.'
+        }
+      };
+
+      const TIMELINE_ERAS = [
+        {
+          label: 'do XV w. · miasto lokacyjne',
+          kicker: 'Oś czasu · do XV wieku',
+          title: 'Lokacyjne miasto średniowieczne w obrębie murów',
+          desc: 'Najstarszy etap rozwoju Raciborza skupiony wokół placu Rynku, z kościołem Wniebowzięcia NMP (Fara), kościołem św. Jakuba oraz Zamkiem Piastowskim przy dawnym korycie Odry.',
+          layers: ['urban-15', 'border-walls', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['urban-15', 'border-walls'],
+          station: null
+        },
+        {
+          label: 'XVIII w. · mury miejskie, przedmieścia i wsie',
+          kicker: 'Oś czasu · XVIII wiek',
+          title: 'Mury miejskie XVIII w., przedmieścia i wsie podmiejskie',
+          desc: 'Rozwój Przedmieścia Wielkiego, Nowego, Odrzańskiego i Bosacza poza murami miejskimi oraz wykształcone rdzenie okolicznych wsi (Stara Wieś, Ostróg, Płonia, Studzienna, Sudół, Ocice, Brzezie, Markowice, Miedonia).',
+          layers: ['urban-15', 'urban-18', 'rural-18', 'border-walls', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['urban-18', 'rural-18', 'border-walls'],
+          station: null
+        },
+        {
+          label: 'Lata 30. XIX w. · granica po zniesieniu murów',
+          kicker: 'Oś czasu · lata 30. XIX wieku (widok kumulatywny)',
+          title: 'Granica miasta z lat 30. XIX w.',
+          desc: 'Po rozbiórce murów miejskich i sekularyzacji (1810 r.) granica administracyjna Raciborza obejmuje najbliższe przedmieścia wokół historycznego śródmieścia.',
+          layers: ['urban-15', 'urban-18', 'rural-18', 'border-walls', 'border-1830', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['border-1830'],
+          station: null
+        },
+        {
+          label: '1860 · granica 1860 i rozwój XIX w.',
+          kicker: 'Oś czasu · 1860 r. (widok kumulatywny)',
+          title: 'Przyłączenie Nowych Zagród (1860), rozwój XIX w. i kolej 1846–1847',
+          desc: 'Po otwarciu Kolei Wilhelma (1846–1847) i przyłączeniu Nowych Zagród (1860 r.) następuje dynamiczna rozbudowa XIX-wiecznej tkanki miejskiej oraz podmiejskich wsi.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'rural-18', 'rural-19', 'border-walls', 'border-1830', 'border-1860', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['urban-19', 'rural-19', 'border-1860'],
+          station: '1846'
+        },
+        {
+          label: '1900–1902 · granice 1900 (Bosacz) i 1902 (Stara Wieś)',
+          kicker: 'Oś czasu · 1900–1902 (widok kumulatywny)',
+          title: 'Przyłączenie Bosacza (1900) oraz Starej Wsi i Proszowca (1902)',
+          desc: 'Na przełomie XIX i XX wieku miasto rozszerza granice o Bosacz na południowym wschodzie (1900 r.) oraz Starą Wieś z Proszowcem na północnym zachodzie (1902 r.), na tle starszej zabudowy i wcześniejszych granic.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'rural-18', 'rural-19', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['border-1900', 'border-1902'],
+          station: '1846'
+        },
+        {
+          label: '1910 · granica 1910 (Płonia)',
+          kicker: 'Oś czasu · 1910 r. (widok kumulatywny)',
+          title: 'Przyłączenie prawobrzeżnej Płoni (1910 r.)',
+          desc: 'Rozszerzenie granic administracyjnych Raciborza na prawy brzeg Odry poprzez włączenie Płoni (1909–1910), z zachowaniem wcześniejszych granic miejskich jako tła historycznego.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'rural-18', 'rural-19', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['border-1910'],
+          station: '1846'
+        },
+        {
+          label: '1927–28 · granica 1927–28 (Ostróg, Studzienna, Ocice)',
+          kicker: 'Oś czasu · 1927–1928 (widok kumulatywny)',
+          title: 'Wielkie rozszerzenie granic (1927–1928)',
+          desc: 'Włączenie prawobrzeżnego Ostroga wraz z Zamkiem Piastowskim, Studziennej na południu (po zachodniej stronie DK45) oraz części Ocic na zachodzie.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'rural-18', 'rural-19', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'odra', 'old-channel', 'modern-streets', 'landmarks'],
+          focal: ['border-1927'],
+          station: '1846'
+        },
+        {
+          label: '1934–45 · Kanał Ulga, zabudowa do 1945, Dworzec 1945',
+          kicker: 'Oś czasu · 1934–1945 (widok kumulatywny)',
+          title: 'Kanał Ulga (1934–1942), zabudowa XX w. do 1945 r. i Dworzec 1945',
+          desc: 'Budowa przeciwpowodziowego Kanału Ulga (1934–1942), międzywojenna zabudowa miejska i wiejska ujęta na planie z 1938 r. (AHMP) oraz zniszczenie dawnego dworca wiosną 1945 r.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'urban-20', 'rural-18', 'rural-19', 'rural-20', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'odra', 'kanal-ulga', 'rail-glubczyce', 'modern-streets', 'landmarks'],
+          focal: ['urban-20', 'rural-20', 'kanal-ulga'],
+          station: '1945'
+        },
+        {
+          label: 'Lata 60. · rozdziały A–C i osiedla lat 60.',
+          kicker: 'Oś czasu · lata 60. XX wieku (widok kumulatywny)',
+          title: 'Powojenna odbudowa (A–C) i pierwsze osiedla z lat 60.',
+          desc: 'Odbudowa kwartałów śródmieścia oraz pierwsze powojenne zespoły mieszkaniowe lat 60. na tle zachowanych starszych stref A–B i wcześniejszych granic miasta.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'urban-20', 'rural-18', 'rural-19', 'rural-20', 'estate-60', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'odra', 'kanal-ulga', 'rail-glubczyce', 'modern-streets', 'landmarks'],
+          focal: ['estate-60'],
+          station: '1945'
+        },
+        {
+          label: 'Lata 70. · osiedla lat 70., granice 1974–78 i Dworzec 1979',
+          kicker: 'Oś czasu · lata 70. XX wieku (widok kumulatywny)',
+          title: 'Osiedla wielkiej płyty, reforma granic (1974–78) i Dworzec 1979',
+          desc: 'Przyłączenie Brzezia, Markowic, Sudóła, Miedoni, Obory i Ocic (1974–1978), powstanie wielkich osiedli przy ul. Opawskiej, w Nowych Zagrodach i na Ostrogu oraz otwarcie dworca w 1979 r.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'urban-20', 'rural-18', 'rural-19', 'rural-20', 'estate-60', 'estate-70', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'border-1974', 'odra', 'kanal-ulga', 'rail-glubczyce', 'modern-streets', 'landmarks'],
+          focal: ['estate-70', 'border-1974'],
+          station: '1979'
+        },
+        {
+          label: 'Lata 80. · osiedla lat 80. XX w.',
+          kicker: 'Oś czasu · lata 80. XX wieku (widok kumulatywny)',
+          title: 'Rozbudowa osiedli wielkopłytowych — lata 80. XX w.',
+          desc: 'Dalsza ekspansja blokowisk w zachodniej części Nowych Zagród, na pograniczu Ocic, przy ul. Kozielskiej na Starej Wsi oraz we wschodnim Ostrogu na półprzezroczystym tle starszej zabudowy i granic.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'urban-20', 'rural-18', 'rural-19', 'rural-20', 'estate-60', 'estate-70', 'estate-80', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'border-1974', 'odra', 'kanal-ulga', 'rail-glubczyce', 'modern-streets', 'landmarks'],
+          focal: ['estate-80'],
+          station: '1979'
+        },
+        {
+          label: '2024 · współczesny Racibórz, Zbiornik Racibórz Dolny i Dworzec 2024',
+          kicker: 'Oś czasu · stan współczesny (widok kumulatywny, 2024 r.)',
+          title: 'Współczesny Racibórz, Zbiornik Racibórz Dolny (2020) i Nowy Dworzec (X 2024)',
+          desc: 'Kumulatywny obraz rozwoju Raciborza od średniowiecza do współczesności w granicach ukształtowanych do 1978 r., ze Zbiornikiem Racibórz Dolny (po 2000 r., oddanym do użytku w 2020 r.) na południowym przedpolu miasta, ul. Bogumińską (DK45) oraz dworcem otwartym w październiku 2024 r.',
+          layers: ['urban-15', 'urban-18', 'urban-19', 'urban-20', 'rural-18', 'rural-19', 'rural-20', 'estate-60', 'estate-70', 'estate-80', 'border-walls', 'border-1830', 'border-1860', 'border-1900', 'border-1902', 'border-1910', 'border-1927', 'border-1974', 'odra', 'kanal-ulga', 'zbiornik-raciborz', 'modern-streets', 'landmarks'],
+          focal: ['estate-60', 'estate-70', 'estate-80', 'border-1974', 'zbiornik-raciborz'],
+          station: '2024'
+        }
+      ];
+
+      const ANCHOR_LAYERS = new Set(['odra', 'old-channel', 'kanal-ulga', 'rail-glubczyce', 'modern-streets', 'landmarks']);
+
+      const infoKicker = document.getElementById('info-kicker');
+      const infoTitle = document.getElementById('info-title');
+      const infoDesc = document.getElementById('info-desc');
+      const summaryEl = document.getElementById('active-summary');
+      const timelineSlider = document.getElementById('timeline-slider');
+      const timelineActiveLabel = document.getElementById('timeline-active-label');
+      const timelineTickBtns = Array.from(document.querySelectorAll('.timeline-tick-btn'));
+
+      const layerButtons = Array.from(document.querySelectorAll('.layer-btn[data-layer]'));
+      const stationButtons = Array.from(document.querySelectorAll('.layer-btn[data-station]'));
+
+      let activeStation = '1846';
+
+      function setInfo(meta) {
+        if (!meta) return;
+        infoKicker.textContent = meta.kicker;
+        infoTitle.textContent = meta.title;
+        infoDesc.textContent = meta.desc;
+      }
+
+      function updateSummary() {
+        const activeLayerCount = layerButtons.filter((b) => b.classList.contains('is-active')).length;
+        const stationText = activeStation ? ' · Dworzec: ' + activeStation : ' · Brak stanu dworca';
+        summaryEl.textContent =
+          'Aktywne warstwy: ' + activeLayerCount + stationText + ' · Przeciągnij mapę lub przybliż kółkiem';
+      }
+
+      function setLayerVisible(layerId, visible, emphasis) {
+        const svgGroup = document.getElementById('layer-' + layerId);
+        const btn = document.querySelector('.layer-btn[data-layer="' + layerId + '"]');
+        if (svgGroup) {
+          svgGroup.classList.toggle('is-hidden', !visible);
+          svgGroup.classList.toggle('is-historical-bg', Boolean(visible && emphasis === 'historical-bg'));
+          svgGroup.classList.toggle('is-focal', Boolean(visible && emphasis === 'focal'));
+        }
+        if (btn) btn.classList.toggle('is-active', visible);
+      }
+
+      function setStationState(stateKey, showInfo) {
+        activeStation = stateKey;
+        const tracksEl = document.getElementById('layer-rail-tracks');
+        if (tracksEl) tracksEl.classList.toggle('is-hidden', !stateKey);
+        const eastBranchEl = document.getElementById('rail-east-branch');
+        if (eastBranchEl) eastBranchEl.classList.toggle('is-hidden', stateKey !== '1846');
+
+        ['1846', '1945', '1979', '2024'].forEach(function (key) {
+          const el = document.getElementById('layer-station-' + key);
+          const btn = document.querySelector('.layer-btn[data-station="' + key + '"]');
+          const isMatch = key === stateKey;
+          if (el) el.classList.toggle('is-hidden', !isMatch);
+          if (btn) btn.classList.toggle('is-active', isMatch);
+        });
+
+        if (showInfo && stateKey && STATION_DESCRIPTIONS[stateKey]) {
+          setInfo(STATION_DESCRIPTIONS[stateKey]);
+        }
+        updateSummary();
+      }
+
+      function applyTimelineEra(eraIndex) {
+        const era = TIMELINE_ERAS[eraIndex];
+        if (!era) return;
+        timelineSlider.value = String(eraIndex);
+        timelineActiveLabel.textContent = era.label;
+
+        timelineTickBtns.forEach(function (btn, idx) {
+          btn.classList.toggle('is-current', idx === Number(eraIndex));
+        });
+
+        const wanted = new Set(era.layers);
+        const focal = new Set(era.focal || []);
+        layerButtons.forEach(function (btn) {
+          const id = btn.getAttribute('data-layer');
+          const visible = wanted.has(id);
+          let emphasis = 'normal';
+          if (visible) {
+            if (focal.has(id)) {
+              emphasis = 'focal';
+            } else if (!ANCHOR_LAYERS.has(id)) {
+              emphasis = 'historical-bg';
+            }
+          }
+          setLayerVisible(id, visible, emphasis);
+        });
+
+        setStationState(era.station, false);
+        setInfo(era);
+        updateSummary();
+      }
+
+      function markCustomTimeline(labelText) {
+        timelineActiveLabel.textContent = labelText || 'Własny zestaw warstw';
+        timelineTickBtns.forEach(function (b) {
+          b.classList.remove('is-current');
+        });
+      }
+
+      // Przełączanie warstw przyciskami (ręczne dołączanie / wyłączanie zachowuje pełną widoczność)
+      layerButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const layerId = btn.getAttribute('data-layer');
+          const nextActive = !btn.classList.contains('is-active');
+          setLayerVisible(layerId, nextActive, 'normal');
+          markCustomTimeline('Własny zestaw warstw');
+          if (LAYER_DESCRIPTIONS[layerId]) {
+            setInfo(LAYER_DESCRIPTIONS[layerId]);
+          }
+          updateSummary();
+        });
+      });
+
+      // Przełączanie 4 stanów dworca kolejowego
+      stationButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-station');
+          markCustomTimeline('Własny zestaw warstw');
+          if (activeStation === key) {
+            setStationState(null, false);
+            setInfo({
+              kicker: 'Kolej i dworzec',
+              title: 'Warstwa kolejowa wyłączona',
+              desc: 'Wybierz etap historyczny (1846–1847, 1945, 1979 lub 2024), aby wyświetlić stan dworca przy ul. Pocztowej/Kolejowej.'
+            });
+          } else {
+            setStationState(key, true);
+          }
+        });
+      });
+
+      // Suwak osi czasu i klikalne znaczniki epok
+      timelineSlider.addEventListener('input', function () {
+        applyTimelineEra(Number(timelineSlider.value));
+      });
+
+      timelineTickBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTimelineEra(Number(btn.getAttribute('data-era')));
+        });
+      });
+
+      // Pokaż wszystko
+      document.getElementById('btn-show-all').addEventListener('click', function () {
+        layerButtons.forEach(function (btn) {
+          setLayerVisible(btn.getAttribute('data-layer'), true, 'normal');
+        });
+        setStationState(activeStation || '2024', false);
+        markCustomTimeline('Wszystkie warstwy');
+        setInfo({
+          kicker: 'Widok zbiorczy · wszystkie warstwy',
+          title: 'Pełna sekwencja rozwoju przestrzennego Raciborza',
+          desc: 'Widoczne wszystkie strefy AHMP (miejskie i wiejskie), powojenne osiedla wielkiej płyty (lata 60.–80.), komplet granic administracyjnych (od murów XVIII w. do 1974–1978), Odra z Kanałem Ulga oraz współczesna kotwica ulic.'
+        });
+        updateSummary();
+      });
+
+      // Wyczyść warstwy historyczne
+      document.getElementById('btn-clear').addEventListener('click', function () {
+        layerButtons.forEach(function (btn) {
+          const layerId = btn.getAttribute('data-layer');
+          const keepAnchor = layerId === 'modern-streets' || layerId === 'landmarks';
+          setLayerVisible(layerId, keepAnchor, 'normal');
+        });
+        setStationState(null, false);
+        markCustomTimeline('Warstwy bazowe');
+        setInfo({
+          kicker: 'Widok bazowy · warstwy stałe',
+          title: 'Wyczyszczono warstwy chronologiczne',
+          desc: 'Pozostawiono warstwę stałą współczesnych ulic oraz Rynek i kościoły jako punkt odniesienia. Włącz wybraną strefę z panelu po prawej lub przesuń suwak osi czasu.'
+        });
+        updateSummary();
+      });
+
+      // Pobierz jako samodzielny pojedynczy plik HTML
+      document.getElementById('btn-download').addEventListener('click', function () {
+        const clone = document.documentElement.cloneNode(true);
+        const viteScripts = clone.querySelectorAll('script[src*="/@vite"], script[src*="@react-refresh"]');
+        viteScripts.forEach(function (el) { el.remove(); });
+        const cloneSvg = clone.querySelector('#raciborz-map');
+        if (cloneSvg) {
+          cloneSvg.setAttribute('viewBox', '0 0 1200 840');
+          cloneSvg.classList.remove('grabbing');
+        }
+        const cloneZoom = clone.querySelector('#zoom-readout');
+        if (cloneZoom) cloneZoom.textContent = '100%';
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'raciborz_rozwoj_przestrzenny_AHMP.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Interaktywny Zoom & Pan na SVG
+      const svg = document.getElementById('raciborz-map');
+      const zoomReadout = document.getElementById('zoom-readout');
+      const INIT_VB = { x: 0, y: 0, w: 1200, h: 840 };
+      let vb = Object.assign({}, INIT_VB);
+      let pan = { active: false, startX: 0, startY: 0, origX: 0, origY: 0 };
+
+      function applyViewBox() {
+        svg.setAttribute('viewBox', vb.x.toFixed(1) + ' ' + vb.y.toFixed(1) + ' ' + vb.w.toFixed(1) + ' ' + vb.h.toFixed(1));
+        zoomReadout.textContent = Math.round((INIT_VB.w / vb.w) * 100) + '%';
+      }
+
+      function zoomAt(factor, clientX, clientY) {
+        const curZoom = INIT_VB.w / vb.w;
+        const nextZoom = Math.max(0.75, Math.min(4.0, curZoom * factor));
+        const newW = INIT_VB.w / nextZoom;
+        const newH = INIT_VB.h / nextZoom;
+
+        let rx = 0.5;
+        let ry = 0.5;
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          const rect = svg.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            rx = (clientX - rect.left) / rect.width;
+            ry = (clientY - rect.top) / rect.height;
+          }
+        }
+        const fx = vb.x + vb.w * rx;
+        const fy = vb.y + vb.h * ry;
+        vb = { x: fx - newW * rx, y: fy - newH * ry, w: newW, h: newH };
+        applyViewBox();
+      }
+
+      svg.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        zoomAt(e.deltaY < 0 ? 1.14 : 0.88, e.clientX, e.clientY);
+      }, { passive: false });
+
+      svg.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        pan = { active: true, startX: e.clientX, startY: e.clientY, origX: vb.x, origY: vb.y };
+        svg.classList.add('grabbing');
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!pan.active) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = (e.clientX - pan.startX) * (vb.w / rect.width);
+        const dy = (e.clientY - pan.startY) * (vb.h / rect.height);
+        vb.x = pan.origX - dx;
+        vb.y = pan.origY - dy;
+        applyViewBox();
+      });
+
+      window.addEventListener('pointerup', function () {
+        pan.active = false;
+        svg.classList.remove('grabbing');
+      });
+
+      document.getElementById('zoom-in').addEventListener('click', function () { zoomAt(1.22); });
+      document.getElementById('zoom-out').addEventListener('click', function () { zoomAt(0.82); });
+      document.getElementById('zoom-reset').addEventListener('click', function () {
+        vb = Object.assign({}, INIT_VB);
+        applyViewBox();
+      });
+
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>

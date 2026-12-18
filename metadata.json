@@ -1,0 +1,8 @@
+{
+  "name": "Interaktywny centrum MIASTA RACIBÓRZ",
+  "description": "Interaktywny schemat komunikacyjny i hydrologiczny powiatu raciborskiego z danymi na żywo z IMGW-PIB, Open-Meteo i Wikipedii.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
